@@ -26,6 +26,9 @@ export class CheckoutPage extends BasePage {
     tax: () => byTest('tax-label'),
     total: () => byTest('total-label'),
     backHomeButton: () => byTest('back-to-products'),
+    itemNames: () => byTest('inventory-item-name'),
+    paymentInfo: () => byTest('payment-info-value'),
+    shippingInfo: () => byTest('shipping-info-value'),
     finishButton: () => byTest('finish'),
     completeHeader: () => byTest('complete-header'),
   };
