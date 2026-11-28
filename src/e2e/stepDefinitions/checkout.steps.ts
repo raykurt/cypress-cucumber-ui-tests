@@ -91,3 +91,27 @@ When('the user continues shopping', () => {
 When('the user goes back home', () => {
   checkoutPage.backHome();
 });
+
+
+When('the user notes the list price of {string}', (productName: string) => {
+  inventoryPage.priceOf(productName).as('listPrice');
+});
+
+Then('the cart should show {string} once with the price from the list', (productName: string) => {
+  cartPage.quantityOf(productName).should('have.text', '1');
+  cy.get<string>('@listPrice').then((listPrice) => {
+    cartPage.priceOf(productName).should('have.text', listPrice);
+  });
+});
+
+Then('the overview should list {string}', (productName: string) => {
+  checkoutPage.e.itemNames().should('contain.text', productName);
+});
+
+Then('the payment information should be {string}', (text: string) => {
+  checkoutPage.e.paymentInfo().should('have.text', text);
+});
+
+Then('the shipping information should be {string}', (text: string) => {
+  checkoutPage.e.shippingInfo().should('have.text', text);
+});
