@@ -50,7 +50,7 @@ jobs:
         uses: cypress-io/github-action@v6
         with:
           install: false
-          browser: chrome
+          browser: electron
           config-file: cypress.ci.config.ts
           env: tags=${{ steps.tags.outputs.value }}
 
