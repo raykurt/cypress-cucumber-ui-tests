@@ -74,3 +74,19 @@ Feature: Cart and checkout
     And the cart badge should not be shown
     When the user goes back home
     Then the products page should be displayed
+
+  @regression @TC-3209
+  Scenario: The cart shows the quantity and the same price as the product list
+    When the user notes the list price of "Sauce Labs Onesie"
+    And the user adds "Sauce Labs Onesie" to the cart
+    And the user opens the cart
+    Then the cart should show "Sauce Labs Onesie" once with the price from the list
+
+  @regression @TC-3210
+  Scenario: The order overview shows the products, payment and shipping information
+    Given the user has added "Sauce Labs Backpack" to the cart
+    When the user opens the cart
+    And the user checks out with the default customer data
+    Then the overview should list "Sauce Labs Backpack"
+    And the payment information should be "SauceCard #31337"
+    And the shipping information should be "Free Pony Express Delivery!"
