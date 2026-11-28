@@ -32,3 +32,8 @@ Feature: Login
   Scenario: Products page cannot be opened without logging in
     When the user opens "/inventory.html" without logging in
     Then the login error message should contain "You can only access '/inventory.html' when you are logged in"
+
+  @regression @TC-3005
+  Scenario: A slow user can still log in
+    When the user logs in as "performance"
+    Then the products page should be displayed within 15 seconds
