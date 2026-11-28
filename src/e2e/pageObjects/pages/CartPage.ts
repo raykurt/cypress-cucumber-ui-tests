@@ -13,6 +13,7 @@ export class CartPage extends BasePage {
     checkoutButton: () => byTest('checkout'),
     continueShoppingButton: () => byTest('continue-shopping'),
     removeButton: (productName: string) => byTest(`remove-${toSlug(productName)}`),
+    item: (productName: string) => byTest('inventory-item').filter(`:contains("${productName}")`),
   };
 
   removeItem(productName: string): void {
@@ -29,6 +30,14 @@ export class CartPage extends BasePage {
 
   shouldContain(productName: string): void {
     this.e.cartItems().should('contain.text', productName);
+  }
+
+  quantityOf(productName: string): Cypress.Chainable<JQuery<HTMLElement>> {
+    return this.e.item(productName).find('[data-test="item-quantity"]');
+  }
+
+  priceOf(productName: string): Cypress.Chainable<JQuery<HTMLElement>> {
+    return this.e.item(productName).find('[data-test="inventory-item-price"]');
   }
 
   shouldBeEmpty(): void {
