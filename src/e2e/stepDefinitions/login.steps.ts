@@ -36,3 +36,9 @@ When('the user opens {string} without logging in', (path: string) => {
   // The app answers inner pages with 404 but still renders them, like BasePage.open()
   cy.visit(path, { failOnStatusCode: false });
 });
+
+Then('the products page should be displayed within {int} seconds', (seconds: number) => {
+  // performance_glitch_user logs in slowly on purpose; allow a longer, explicit wait for this check only
+  cy.url({ timeout: seconds * 1000 }).should('include', '/inventory.html');
+  cy.get('[data-test="title"]').should('have.text', 'Products');
+});
