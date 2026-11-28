@@ -7,6 +7,9 @@ export class HeaderComponent {
     cartBadge: () => byTest('shopping-cart-badge'),
     menuButton: () => cy.get('#react-burger-menu-btn'),
     logoutLink: () => byTest('logout-sidebar-link'),
+    resetLink: () => byTest('reset-sidebar-link'),
+    aboutLink: () => byTest('about-sidebar-link'),
+    closeMenuButton: () => cy.get('#react-burger-cross-btn'),
   };
 
   openCart(): void {
@@ -19,6 +22,16 @@ export class HeaderComponent {
 
   cartBadgeShouldNotExist(): void {
     this.e.cartBadge().should('not.exist');
+  }
+
+  openMenu(): void {
+    this.e.menuButton().click();
+  }
+
+  resetAppState(): void {
+    this.openMenu();
+    this.e.resetLink().click();
+    this.e.closeMenuButton().click();
   }
 
   logout(): void {
