@@ -79,6 +79,7 @@ Reports: `reports/cucumber-report.html`; screenshots of failed steps in `reports
 | TC-3002 | Login fails with invalid data (Scenario Outline: locked user, wrong password, empty username, empty password) | negative, regression |
 | TC-3003 | User logs out from the side menu | regression |
 | TC-3004 | Products page cannot be opened without logging in | negative, regression |
+| TC-3005 | A slow user (performance_glitch_user) can still log in | regression |
 | TC-3101 | Products are listed after login | smoke, regression |
 | TC-3102 | Sort the product list (Scenario Outline: name A–Z / Z–A, price low–high / high–low) | regression |
 | TC-3103 | Adding a product updates the cart badge | regression |
@@ -94,6 +95,11 @@ Reports: `reports/cucumber-report.html`; screenshots of failed steps in `reports
 | TC-3206 | Cancelling checkout returns to the cart with the items kept | regression |
 | TC-3207 | Continue shopping from the cart | regression |
 | TC-3208 | After the order the cart is empty and the user can go back home | regression |
+| TC-3209 | The cart shows the quantity and the same price as the product list | regression |
+| TC-3210 | The order overview shows the products, payment and shipping information | regression |
+| TC-3401 | Reset App State empties the cart | regression |
+| TC-3402 | The About link points to the Sauce Labs website | regression |
+| TC-3403 | The footer links to the Sauce Labs social media accounts | regression |
 | TC-3901–3902 | Manual checks (mobile layout, slow connection) | manual |
 
 > Sauce Demo is a public practice site; the credentials in `src/fixtures/users.json` are the ones it publishes for testing.
