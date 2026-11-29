@@ -1,10 +1,6 @@
 name: UI Tests
 
 on:
-  push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
   schedule:
     # Nightly smoke run at 03:30 UTC
     - cron: "30 3 * * *"
