@@ -1,11 +1,21 @@
 import { Given, When, Then } from '@badeball/cypress-cucumber-preprocessor';
 import { InventoryPage } from '../pageObjects/pages/InventoryPage';
 import { CartPage } from '../pageObjects/pages/CartPage';
-import { CheckoutPage, Customer } from '../pageObjects/pages/CheckoutPage';
+import { CheckoutPage } from '../pageObjects/pages/CheckoutPage';
+import type { Customer } from '../pageObjects/pages/CheckoutPage';
 
 const inventoryPage = new InventoryPage();
 const cartPage = new CartPage();
 const checkoutPage = new CheckoutPage();
+
+function checkoutWithCustomer(overrides: Partial<Customer> = {}): void {
+  cartPage.startCheckout();
+
+  cy.fixture<Customer>('customer').then((customer) => {
+    checkoutPage.fillCustomer({ ...customer, ...overrides });
+    checkoutPage.continue();
+  });
+}
 
 Given('the user has added {string} to the cart', (productName: string) => {
   inventoryPage.addToCart(productName);
@@ -18,19 +28,11 @@ When('the user opens the cart', () => {
 });
 
 When('the user checks out with the default customer data', () => {
-  cartPage.startCheckout();
-  cy.fixture<Customer>('customer').then((customer) => {
-    checkoutPage.fillCustomer(customer);
-  });
-  checkoutPage.continue();
+  checkoutWithCustomer();
 });
 
 When('the user starts checkout without a first name', () => {
-  cartPage.startCheckout();
-  cy.fixture<Customer>('customer').then((customer) => {
-    checkoutPage.fillCustomer({ ...customer, firstName: '' });
-  });
-  checkoutPage.continue();
+  checkoutWithCustomer({ firstName: '' });
 });
 
 When('the user finishes the order', () => {
@@ -54,12 +56,12 @@ Then('the cart should be empty', () => {
   cartPage.header.cartBadgeShouldNotExist();
 });
 
-When('the user starts checkout leaving {string} empty', (field: keyof Customer) => {
-  cartPage.startCheckout();
-  cy.fixture<Customer>('customer').then((customer) => {
-    checkoutPage.fillCustomer({ ...customer, [field]: '' });
-  });
-  checkoutPage.continue();
+When('the user starts checkout leaving {string} empty', (field: string) => {
+  if (field !== 'firstName' && field !== 'lastName' && field !== 'postalCode') {
+    throw new Error(`Unsupported customer field: ${field}`);
+  }
+
+  checkoutWithCustomer({ [field]: '' });
 });
 
 Then('the item total should equal the sum of the product prices', () => {
@@ -92,7 +94,6 @@ When('the user goes back home', () => {
   checkoutPage.backHome();
 });
 
-
 When('the user notes the list price of {string}', (productName: string) => {
   inventoryPage.priceOf(productName).as('listPrice');
 });
@@ -114,4 +115,4 @@ Then('the payment information should be {string}', (text: string) => {
 
 Then('the shipping information should be {string}', (text: string) => {
   checkoutPage.e.shippingInfo().should('have.text', text);
-});
+})
