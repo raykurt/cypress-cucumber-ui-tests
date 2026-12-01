@@ -34,24 +34,79 @@ export class InventoryPage extends BasePage {
 
   /** Price shown on the list for one product, e.g. "$29.99" */
   priceOf(productName: string): Cypress.Chainable<string> {
-    return this.e.item(productName).find('[data-test="inventory-item-price"]').invoke('text');
+    return this.e.item(productName)
+      .find('[data-test="inventory-item-price"]')
+      .invoke('text');
   }
 
   openDetails(productName: string): void {
-    this.e.item(productName).find('[data-test="inventory-item-name"]').click();
+    this.e.item(productName)
+      .find('[data-test="inventory-item-name"]')
+      .click();
   }
 
   sortBy(visibleOption: string): void {
     this.e.sortSelect().select(visibleOption);
   }
 
-  /** Returns the product names in the order they are shown */
-  names(): Cypress.Chainable<string[]> {
-    return this.e.itemNames().then(($els) => Cypress._.map($els, (el) => el.innerText.trim()));
+  shouldBeSortedBy(field: string, direction: string): void {
+    if (field !== 'name' && field !== 'price') {
+      throw new Error(`Unsupported sort field: ${field}`);
+    }
+
+    if (direction !== 'ascending' && direction !== 'descending') {
+      throw new Error(`Unsupported sort direction: ${direction}`);
+    }
+
+    if (field === 'price') {
+      this.e.itemPrices().should(($els) => {
+        const actual = Array.from(
+          $els,
+          (el) => Number(el.innerText.replace('$', ''))
+        );
+
+        expect(
+          actual.every(Number.isFinite),
+          'valid product prices'
+        ).to.equal(true);
+
+        this.assertSorted(actual, (a, b) => a - b, direction);
+      });
+    } else {
+      this.e.itemNames().should(($els) => {
+        const actual = Array.from(
+          $els,
+          (el) => el.innerText.trim()
+        );
+
+        this.assertSorted(
+          actual,
+          (a, b) => a.localeCompare(b),
+          direction
+        );
+      });
+    }
   }
 
-  /** Returns the product prices as numbers ("$29.99" -> 29.99) */
-  prices(): Cypress.Chainable<number[]> {
-    return this.e.itemPrices().then(($els) => Cypress._.map($els, (el) => Number(el.innerText.replace('$', ''))));
+  private assertSorted<T>(
+    actual: T[],
+    compare: (a: T, b: T) => number,
+    direction: 'ascending' | 'descending',
+  ): void {
+    expect(
+      actual.length,
+      'products to compare'
+    ).to.be.greaterThan(1);
+
+    const expected = [...actual].sort((a, b) =>
+      direction === 'ascending'
+        ? compare(a, b)
+        : compare(b, a),
+    );
+
+    expect(
+      actual,
+      `products sorted in ${direction} order`
+    ).to.deep.equal(expected);
   }
 }
