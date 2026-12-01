@@ -23,15 +23,7 @@ When('the user sorts products by {string}', (option: string) => {
 });
 
 Then('the products should be sorted by {word} in {word} order', (field: string, direction: string) => {
-  const values = (field === 'price' ? inventoryPage.prices() : inventoryPage.names()) as Cypress.Chainable<Array<string | number>>;
-
-  values.then((actual: Array<string | number>) => {
-    const ascending = [...actual].sort((a, b) =>
-      typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b)),
-    );
-    const expected = direction === 'descending' ? ascending.reverse() : ascending;
-    expect(actual).to.deep.equal(expected);
-  });
+  inventoryPage.shouldBeSortedBy(field, direction);
 });
 
 When('the user adds {string} to the cart', (productName: string) => {
@@ -63,6 +55,7 @@ When('the user opens the details of {string}', (productName: string) => {
 Then('the details page should show {string} with the price from the list', (productName: string) => {
   detailsPage.shouldBeOpen();
   detailsPage.e.name().should('have.text', productName);
+
   cy.get<string>('@listPrice').then((listPrice) => {
     detailsPage.e.price().should('have.text', listPrice);
   });
