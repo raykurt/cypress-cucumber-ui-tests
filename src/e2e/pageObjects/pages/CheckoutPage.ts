@@ -51,24 +51,32 @@ export class CheckoutPage extends BasePage {
     this.e.backHomeButton().click();
   }
 
-  /** Overview page: "Item total" must be the sum of the product prices listed above it. */
+  /** Overview page: item total must equal the sum of product prices. */
   itemTotalShouldMatchProductPrices(): void {
     this.e.itemPrices().then(($prices) => {
-      const sum = Cypress._.sum(Cypress._.map($prices, (el) => toAmount(el.innerText)));
-      this.e.subtotal().invoke('text').then((text) => {
-        expect(toAmount(text), 'item total').to.be.closeTo(sum, 0.001);
+      const prices = Array.from($prices)
+        .map((element) => toCents(element.innerText));
+      const expected = prices.reduce((sum, price) => sum + price, 0);
+
+      this.e.subtotal().should(($subtotal) => {
+        const actual = toCents($subtotal.text());
+        expect(actual, 'item total in cents').to.equal(expected);
       });
     });
   }
 
-  /** Overview page: "Total" must be "Item total" + "Tax" (rounded to cents). */
+  /** Overview page: total must equal item total plus tax. */
   totalShouldBeItemTotalPlusTax(): void {
     this.e.subtotal().invoke('text').then((subtotalText) => {
-      this.e.tax().invoke('text').then((taxText) => {
-        this.e.total().invoke('text').then((totalText) => {
-          const expected = Math.round((toAmount(subtotalText) + toAmount(taxText)) * 100) / 100;
-          expect(toAmount(totalText), 'total').to.equal(expected);
-        });
+      const subtotal = toCents(subtotalText);
+
+      return this.e.tax().invoke('text').then((taxText) => {
+        return subtotal + toCents(taxText);
+      });
+    }).then((expected) => {
+      this.e.total().should(($total) => {
+        const actual = toCents($total.text());
+        expect(actual, 'order total in cents').to.equal(expected);
       });
     });
   }
@@ -83,7 +91,19 @@ export class CheckoutPage extends BasePage {
   }
 }
 
-/** "Item total: $39.98" -> 39.98 */
-function toAmount(text: string): number {
-  return Number(text.replace(/[^0-9.]/g, ''));
+/** "Item total: $39.98" -> 3998 cents. */
+function toCents(text: string): number {
+  const match = text.trim().match(/^(?:(?:Item total|Tax|Total):\s*)?\$(\d+)\.(\d{2})$/);
+
+  if (!match) {
+    throw new Error(`Invalid price format: ${text}`);
+  }
+
+  const cents = Number(match[1]) * 100 + Number(match[2]);
+
+  if (!Number.isSafeInteger(cents)) {
+    throw new Error(`Price exceeds safe integer range: ${text}`);
+  }
+
+  return cents;
 }
