@@ -13,7 +13,13 @@ export class CartPage extends BasePage {
     checkoutButton: () => byTest('checkout'),
     continueShoppingButton: () => byTest('continue-shopping'),
     removeButton: (productName: string) => byTest(`remove-${toSlug(productName)}`),
-    item: (productName: string) => byTest('inventory-item').filter(`:contains("${productName}")`),
+    item: (productName: string) => {
+      const escapedName = productName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const exactName = new RegExp(`^${escapedName}$`);
+
+      return cy.contains('[data-test="inventory-item-name"]', exactName)
+        .closest('[data-test="inventory-item"]');
+    },
   };
 
   removeItem(productName: string): void {
@@ -29,7 +35,7 @@ export class CartPage extends BasePage {
   }
 
   shouldContain(productName: string): void {
-    this.e.cartItems().should('contain.text', productName);
+    this.e.item(productName).should('be.visible');
   }
 
   quantityOf(productName: string): Cypress.Chainable<JQuery<HTMLElement>> {
