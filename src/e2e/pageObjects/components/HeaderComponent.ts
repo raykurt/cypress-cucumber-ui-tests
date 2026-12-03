@@ -34,8 +34,25 @@ export class HeaderComponent {
     this.e.closeMenuButton().click();
   }
 
+  aboutLinkShouldPointToSauceLabs(): void {
+    this.e.aboutLink().should(($link) => {
+      expect($link, 'About link').to.have.length(1);
+      expect($link, 'About link').to.be.visible;
+
+      const href = $link.attr('href');
+      if (!href) {
+        throw new Error('About link has no href');
+      }
+
+      const { protocol, hostname } = new URL(href);
+      expect(protocol, 'About link protocol').to.equal('https:');
+      expect(['saucelabs.com', 'www.saucelabs.com'], 'About link hostname')
+        .to.include(hostname);
+    });
+  }
+
   logout(): void {
-    this.e.menuButton().click();
+    this.openMenu();
     this.e.logoutLink().click();
   }
 }
