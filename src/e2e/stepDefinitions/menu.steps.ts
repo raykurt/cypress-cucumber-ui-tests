@@ -14,8 +14,7 @@ When('the user opens the side menu', () => {
 });
 
 Then('the About link should point to the Sauce Labs website', () => {
-  // External site: check the link target instead of leaving the app under test
-  header.e.aboutLink().should('be.visible').and('have.attr', 'href').and('include', 'saucelabs.com');
+  header.aboutLinkShouldPointToSauceLabs();
 });
 
 Then('the footer should link to the Sauce Labs social media accounts', () => {
