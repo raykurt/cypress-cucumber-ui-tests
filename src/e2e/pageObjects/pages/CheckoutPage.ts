@@ -51,32 +51,28 @@ export class CheckoutPage extends BasePage {
     this.e.backHomeButton().click();
   }
 
-  /** Overview page: item total must equal the sum of product prices. */
+  /** Overview page: "Item total" must be the sum of the product prices listed above it. */
   itemTotalShouldMatchProductPrices(): void {
     this.e.itemPrices().then(($prices) => {
-      const prices = Array.from($prices)
-        .map((element) => toCents(element.innerText));
-      const expected = prices.reduce((sum, price) => sum + price, 0);
+      const expectedCents = Array.from($prices)
+        .map(price => toCents(price.innerText))
+        .reduce((sum, cents) => sum + cents, 0);
 
-      this.e.subtotal().should(($subtotal) => {
-        const actual = toCents($subtotal.text());
-        expect(actual, 'item total in cents').to.equal(expected);
+      this.e.subtotal().invoke('text').should((text) => {
+        expect(toCents(text), 'item total in cents').to.equal(expectedCents);
       });
     });
   }
 
-  /** Overview page: total must equal item total plus tax. */
+  /** Overview page: compare total with subtotal + tax using integer cents. */
   totalShouldBeItemTotalPlusTax(): void {
     this.e.subtotal().invoke('text').then((subtotalText) => {
-      const subtotal = toCents(subtotalText);
+      this.e.tax().invoke('text').then((taxText) => {
+        const expectedCents = toCents(subtotalText) + toCents(taxText);
 
-      return this.e.tax().invoke('text').then((taxText) => {
-        return subtotal + toCents(taxText);
-      });
-    }).then((expected) => {
-      this.e.total().should(($total) => {
-        const actual = toCents($total.text());
-        expect(actual, 'order total in cents').to.equal(expected);
+        this.e.total().invoke('text').should((totalText) => {
+          expect(toCents(totalText), 'order total in cents').to.equal(expectedCents);
+        });
       });
     });
   }
@@ -96,14 +92,8 @@ function toCents(text: string): number {
   const match = text.trim().match(/^(?:(?:Item total|Tax|Total):\s*)?\$(\d+)\.(\d{2})$/);
 
   if (!match) {
-    throw new Error(`Invalid price format: ${text}`);
+    throw new Error(`Invalid price format: "${text}"`);
   }
 
-  const cents = Number(match[1]) * 100 + Number(match[2]);
-
-  if (!Number.isSafeInteger(cents)) {
-    throw new Error(`Price exceeds safe integer range: ${text}`);
-  }
-
-  return cents;
+  return Number(match[1]) * 100 + Number(match[2]);
 }
