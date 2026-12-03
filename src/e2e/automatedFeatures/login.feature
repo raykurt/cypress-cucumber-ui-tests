@@ -37,3 +37,13 @@ Feature: Login
   Scenario: A slow user can still log in
     When the user logs in as "performance"
     Then the products page should be displayed within 15 seconds
+
+  @regression @TC-3006
+  Scenario: User can dismiss a login error and retry successfully
+    When the user logs in with username "standard_user" and password "wrong_password"
+    Then the login error message should contain "Username and password do not match"
+    When the user dismisses the login error message
+    Then the login error message should not be displayed
+    And the login page should be displayed
+    When the user logs in as "standard"
+    Then the products page should be displayed
