@@ -42,3 +42,11 @@ Then('the products page should be displayed within {int} seconds', (seconds: num
   cy.url({ timeout: seconds * 1000 }).should('include', '/inventory.html');
   cy.get('[data-test="title"]').should('have.text', 'Products');
 });
+
+When('the user dismisses the login error message', () => {
+  loginPage.errorMessage.dismiss();
+});
+
+Then('the login error message should not be displayed', () => {
+  loginPage.errorMessage.shouldNotExist();
+});
