@@ -64,3 +64,21 @@ Then('the details page should show {string} with the price from the list', (prod
 When('the user goes back to the products', () => {
   detailsPage.backToProducts();
 });
+
+Then('the add to cart button for {string} should be available', (productName: string) => {
+  inventoryPage.e.addToCartButton(productName)
+    .should('be.visible')
+    .and('be.enabled');
+
+  inventoryPage.e.removeButton(productName)
+    .should('not.exist');
+});
+
+Then('the remove button for {string} should be available', (productName: string) => {
+  inventoryPage.e.removeButton(productName)
+    .should('be.visible')
+    .and('be.enabled');
+
+  inventoryPage.e.addToCartButton(productName)
+    .should('not.exist');
+});
