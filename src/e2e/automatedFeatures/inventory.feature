@@ -52,3 +52,16 @@ Feature: Product list
     Then the details page should show "Sauce Labs Fleece Jacket" with the price from the list
     When the user goes back to the products
     Then the products page should be displayed
+
+  @regression @TC-3108
+  Scenario: Product buttons reflect the cart state after a page reload
+    Then the add to cart button for "Sauce Labs Backpack" should be available
+    When the user adds "Sauce Labs Backpack" to the cart
+    Then the remove button for "Sauce Labs Backpack" should be available
+    And the cart badge should show 1
+    When the user reloads the page
+    Then the remove button for "Sauce Labs Backpack" should be available
+    And the cart badge should show 1
+    When the user removes "Sauce Labs Backpack" on the products page
+    Then the add to cart button for "Sauce Labs Backpack" should be available
+    And the cart badge should not be shown
