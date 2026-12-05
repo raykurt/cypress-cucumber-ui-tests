@@ -48,7 +48,7 @@ When('the user reloads the page', () => {
 
 When('the user opens the details of {string}', (productName: string) => {
   // Remember the list price, so the details page can be compared with it
-  inventoryPage.priceOf(productName).as('listPrice');
+  inventoryPage.priceOf(productName).as('listPrice', { type: 'static' });
   inventoryPage.openDetails(productName);
 });
 
