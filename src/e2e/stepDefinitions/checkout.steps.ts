@@ -95,7 +95,7 @@ When('the user goes back home', () => {
 });
 
 When('the user notes the list price of {string}', (productName: string) => {
-  inventoryPage.priceOf(productName).as('listPrice');
+  inventoryPage.priceOf(productName).as('listPrice', { type: 'static' });
 });
 
 Then('the cart should show {string} once with the price from the list', (productName: string) => {
