@@ -90,3 +90,15 @@ Feature: Cart and checkout
     Then the overview should list "Sauce Labs Backpack"
     And the payment information should be "SauceCard #31337"
     And the shipping information should be "Free Pony Express Delivery!"
+
+  @regression @TC-3211
+  Scenario: Removing one product preserves the other product in the cart
+    When the user adds "Sauce Labs Backpack" to the cart
+    And the user adds "Sauce Labs Bike Light" to the cart
+    Then the cart badge should show 2
+    When the user opens the cart
+    And the user removes "Sauce Labs Backpack" from the cart
+    Then the cart badge should show 1
+    And the cart should contain exactly one product named "Sauce Labs Bike Light"
+    When the user removes "Sauce Labs Bike Light" from the cart
+    Then the cart should be empty
