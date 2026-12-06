@@ -115,4 +115,16 @@ Then('the payment information should be {string}', (text: string) => {
 
 Then('the shipping information should be {string}', (text: string) => {
   checkoutPage.e.shippingInfo().should('have.text', text);
-})
+});
+
+Then('the cart should contain exactly one product named {string}', (productName: string) => {
+  cartPage.shouldBeOpen();
+
+  cartPage.e.cartItems()
+    .should('have.length', 1)
+    .find('[data-test="inventory-item-name"]')
+    .should('have.text', productName);
+
+  cartPage.quantityOf(productName)
+    .should('have.text', '1');
+});
