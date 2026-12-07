@@ -1,3 +1,4 @@
+
 @run @inventory
 Feature: Product list
   Logged-in users see the products, sort them and add them to the cart.
@@ -65,3 +66,16 @@ Feature: Product list
     When the user removes "Sauce Labs Backpack" on the products page
     Then the add to cart button for "Sauce Labs Backpack" should be available
     And the cart badge should not be shown
+
+  @regression @TC-3109
+  Scenario: Sorting products preserves the cart state
+    When the user adds "Sauce Labs Backpack" to the cart
+    And the user adds "Sauce Labs Bike Light" to the cart
+    Then the cart badge should show 2
+    When the user sorts products by "Price (low to high)"
+    Then the products should be sorted by price in ascending order
+    And the product list should contain 6 products
+    And the cart badge should show 2
+    And the remove button for "Sauce Labs Backpack" should be available
+    And the remove button for "Sauce Labs Bike Light" should be available
+    And the add to cart button for "Sauce Labs Bolt T-Shirt" should be available
