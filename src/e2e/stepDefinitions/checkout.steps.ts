@@ -1,3 +1,4 @@
+
 import { Given, When, Then } from '@badeball/cypress-cucumber-preprocessor';
 import { InventoryPage } from '../pageObjects/pages/InventoryPage';
 import { CartPage } from '../pageObjects/pages/CartPage';
@@ -100,6 +101,7 @@ When('the user notes the list price of {string}', (productName: string) => {
 
 Then('the cart should show {string} once with the price from the list', (productName: string) => {
   cartPage.quantityOf(productName).should('have.text', '1');
+
   cy.get<string>('@listPrice').then((listPrice) => {
     cartPage.priceOf(productName).should('have.text', listPrice);
   });
@@ -127,4 +129,16 @@ Then('the cart should contain exactly one product named {string}', (productName:
 
   cartPage.quantityOf(productName)
     .should('have.text', '1');
+});
+
+When('the user corrects the missing first name and continues', () => {
+  checkoutPage.shouldBeOpen();
+
+  cy.fixture<Customer>('customer').then((customer) => {
+    checkoutPage.fillCustomer({
+      firstName: customer.firstName
+    });
+
+    checkoutPage.continue();
+  });
 });
