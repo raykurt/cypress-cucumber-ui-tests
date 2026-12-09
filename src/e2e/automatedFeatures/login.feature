@@ -1,3 +1,4 @@
+
 @run @login
 Feature: Login
   Users log in with their credentials; invalid attempts show a clear error.
@@ -47,3 +48,15 @@ Feature: Login
     And the login page should be displayed
     When the user logs in as "standard"
     Then the products page should be displayed
+
+  @negative @regression @TC-3007
+  Scenario Outline: Unauthenticated users cannot access protected pages
+    When the user opens "<path>" without logging in
+    Then the login error message should contain "You can only access '<path>' when you are logged in"
+    And the login page should be displayed
+
+    Examples:
+      | path                    |
+      | /cart.html              |
+      | /checkout-step-one.html |
+      | /checkout-step-two.html |
