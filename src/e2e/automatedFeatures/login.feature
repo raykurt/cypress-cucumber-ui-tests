@@ -60,3 +60,15 @@ Feature: Login
       | /cart.html              |
       | /checkout-step-one.html |
       | /checkout-step-two.html |
+
+  @negative @regression @TC-3008
+  Scenario: Protected pages cannot be accessed after logout
+    When the user logs in as "standard"
+    Then the products page should be displayed
+    When the user logs out
+    Then the login page should be displayed
+    When the user opens "/inventory.html" without logging in
+    Then the login error message should contain "You can only access '/inventory.html' when you are logged in"
+    And the login page should be displayed
+    When the user logs in as "standard"
+    Then the products page should be displayed
