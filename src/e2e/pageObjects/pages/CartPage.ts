@@ -1,6 +1,8 @@
 import { BasePage } from '../BasePage';
 import { HeaderComponent } from '../components/HeaderComponent';
 import { byTest, toSlug } from '../../../support/selectors';
+import { readOrderItems } from '../../../support/orderItems';
+import type { OrderItem } from '../../../support/orderItems';
 
 export class CartPage extends BasePage {
   protected readonly path = '/cart.html';
