@@ -1,6 +1,8 @@
 import { BasePage } from '../BasePage';
 import { ErrorMessageComponent } from '../components/ErrorMessageComponent';
 import { byTest } from '../../../support/selectors';
+import { readOrderItems } from '../../../support/orderItems';
+import type { OrderItem } from '../../../support/orderItems';
 
 export interface Customer {
   firstName: string;
@@ -31,6 +33,7 @@ export class CheckoutPage extends BasePage {
     shippingInfo: () => byTest('shipping-info-value'),
     finishButton: () => byTest('finish'),
     completeHeader: () => byTest('complete-header'),
+    items: () => byTest('inventory-item'),
   };
 
   fillCustomer(customer: Partial<Customer>): void {
@@ -97,3 +100,28 @@ function toCents(text: string): number {
 
   return Number(match[1]) * 100 + Number(match[2]);
 }
+
+overviewShouldMatchCart(expected: OrderItem[]): void {
+  this.isCurrentUrlIncludes('/checkout-step-two.html');
+
+  this.e.items().should(($rows) => {
+    const actual = readOrderItems($rows);
+
+    expect(actual, 'overview item count')
+      .to.have.length(expected.length);
+
+    expect(actual, 'overview products')
+      .to.have.deep.members(expected);
+  });
+
+  const expectedCents = expected.reduce(
+    (sum, item) => sum + toCents(item.price) * item.quantity,
+    0
+  );
+
+  this.e.subtotal().invoke('text').should((text) => {
+    expect(toCents(text), 'subtotal from original cart')
+      .to.equal(expectedCents);
+  });
+}
+
