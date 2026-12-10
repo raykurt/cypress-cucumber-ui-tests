@@ -4,6 +4,7 @@ import { InventoryPage } from '../pageObjects/pages/InventoryPage';
 import { CartPage } from '../pageObjects/pages/CartPage';
 import { CheckoutPage } from '../pageObjects/pages/CheckoutPage';
 import type { Customer } from '../pageObjects/pages/CheckoutPage';
+import type { OrderItem } from '../../support/orderItems';
 
 const inventoryPage = new InventoryPage();
 const cartPage = new CartPage();
@@ -142,3 +143,15 @@ When('the user corrects the missing first name and continues', () => {
     checkoutPage.continue();
   });
 });
+
+When('the user remembers the {int} cart items', (count: number) => {
+  cartPage.snapshotItems(count)
+    .as('cartSnapshot', { type: 'static' });
+});
+
+Then('the order overview should match the remembered cart', () => {
+  cy.get<OrderItem[]>('@cartSnapshot').then((items) => {
+    checkoutPage.overviewShouldMatchCart(items);
+  });
+});
+
