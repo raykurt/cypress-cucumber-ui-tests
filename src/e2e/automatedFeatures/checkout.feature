@@ -135,3 +135,36 @@ Feature: Cart and checkout
     And the user finishes the order
     Then the order confirmation should be displayed
     And the cart badge should not be shown
+
+  @regression @TC-3214
+  Scenario: Order overview preserves all cart item details
+    When the user adds "Sauce Labs Backpack" to the cart
+    And the user adds "Sauce Labs Bike Light" to the cart
+    And the user adds "Sauce Labs Bolt T-Shirt" to the cart
+    Then the cart badge should show 3
+    When the user opens the cart
+    Then the cart should contain "Sauce Labs Backpack"
+    And the cart should contain "Sauce Labs Bike Light"
+    And the cart should contain "Sauce Labs Bolt T-Shirt"
+    When the user remembers the 3 cart items
+    And the user checks out with the default customer data
+    Then the order overview should match the remembered cart
+    And the order total should equal the item total plus tax
+
+  @regression @TC-3215
+  Scenario: Removing a cart item updates the order overview and subtotal
+    When the user adds "Sauce Labs Backpack" to the cart
+    And the user adds "Sauce Labs Bike Light" to the cart
+    And the user adds "Sauce Labs Onesie" to the cart
+    And the user opens the cart
+    And the user removes "Sauce Labs Bike Light" from the cart
+    Then the cart badge should show 2
+    And the cart should contain "Sauce Labs Backpack"
+    And the cart should contain "Sauce Labs Onesie"
+    When the user remembers the 2 cart items
+    And the user checks out with the default customer data
+    Then the order overview should match the remembered cart
+    And the order total should equal the item total plus tax
+    When the user finishes the order
+    Then the order confirmation should be displayed
+    And the cart badge should not be shown
