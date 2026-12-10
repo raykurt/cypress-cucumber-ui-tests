@@ -115,3 +115,23 @@ Feature: Cart and checkout
     When the user finishes the order
     Then the order confirmation should be displayed
     And the cart badge should not be shown
+
+  @regression @TC-3213
+  Scenario: Cancelling the order overview preserves cart items
+    When the user adds "Sauce Labs Backpack" to the cart
+    And the user adds "Sauce Labs Bike Light" to the cart
+    Then the cart badge should show 2
+    When the user opens the cart
+    And the user checks out with the default customer data
+    Then the overview should list "Sauce Labs Backpack"
+    And the overview should list "Sauce Labs Bike Light"
+    When the user cancels the checkout
+    Then the products page should be displayed
+    And the cart badge should show 2
+    When the user opens the cart
+    Then the cart should contain "Sauce Labs Backpack"
+    And the cart should contain "Sauce Labs Bike Light"
+    When the user checks out with the default customer data
+    And the user finishes the order
+    Then the order confirmation should be displayed
+    And the cart badge should not be shown
