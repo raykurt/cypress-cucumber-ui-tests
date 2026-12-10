@@ -51,4 +51,17 @@ export class CartPage extends BasePage {
   shouldBeEmpty(): void {
     this.e.cartItems().should('not.exist');
   }
+
+  snapshotItems(expectedCount: number): Cypress.Chainable<OrderItem[]> {
+  this.shouldBeOpen();
+
+  return this.e.cartItems()
+    .should(($rows) => {
+      expect($rows.length, 'cart item count')
+        .to.equal(expectedCount);
+
+      readOrderItems($rows);
+    })
+    .then(($rows) => readOrderItems($rows));
+}
 }
