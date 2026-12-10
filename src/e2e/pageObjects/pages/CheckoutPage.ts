@@ -1,3 +1,4 @@
+
 import { BasePage } from '../BasePage';
 import { ErrorMessageComponent } from '../components/ErrorMessageComponent';
 import { byTest } from '../../../support/selectors';
@@ -88,6 +89,31 @@ export class CheckoutPage extends BasePage {
     this.isCurrentUrlIncludes('/checkout-complete.html');
     this.e.completeHeader().should('have.text', 'Thank you for your order!');
   }
+
+  /** Verify that checkout overview preserves the original cart data. */
+  overviewShouldMatchCart(expected: OrderItem[]): void {
+    this.isCurrentUrlIncludes('/checkout-step-two.html');
+
+    this.e.items().should(($rows) => {
+      const actual = readOrderItems($rows);
+
+      expect(actual, 'overview item count')
+        .to.have.length(expected.length);
+
+      expect(actual, 'overview products')
+        .to.have.deep.members(expected);
+    });
+
+    const expectedCents = expected.reduce(
+      (sum, item) => sum + toCents(item.price) * item.quantity,
+      0
+    );
+
+    this.e.subtotal().invoke('text').should((text) => {
+      expect(toCents(text), 'subtotal from original cart')
+        .to.equal(expectedCents);
+    });
+  }
 }
 
 /** "Item total: $39.98" -> 3998 cents. */
@@ -100,28 +126,3 @@ function toCents(text: string): number {
 
   return Number(match[1]) * 100 + Number(match[2]);
 }
-
-overviewShouldMatchCart(expected: OrderItem[]): void {
-  this.isCurrentUrlIncludes('/checkout-step-two.html');
-
-  this.e.items().should(($rows) => {
-    const actual = readOrderItems($rows);
-
-    expect(actual, 'overview item count')
-      .to.have.length(expected.length);
-
-    expect(actual, 'overview products')
-      .to.have.deep.members(expected);
-  });
-
-  const expectedCents = expected.reduce(
-    (sum, item) => sum + toCents(item.price) * item.quantity,
-    0
-  );
-
-  this.e.subtotal().invoke('text').should((text) => {
-    expect(toCents(text), 'subtotal from original cart')
-      .to.equal(expectedCents);
-  });
-}
-
