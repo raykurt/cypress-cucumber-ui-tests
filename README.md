@@ -1,3 +1,4 @@
+
 # Cypress + Cucumber UI Test Automation
 
 ![UI Tests](https://github.com/raykurt/cypress-cucumber-ui-tests/actions/workflows/ui-tests.yml/badge.svg)
@@ -16,7 +17,7 @@ page objects built from reusable components, environment-specific configuration 
 | Language | TypeScript (type-checked in CI) |
 | Design | Page objects + component objects, one element map per page |
 | Selectors | `data-test` attributes only |
-| CI | GitHub Actions (push, pull request, nightly smoke run, manual run with tags) |
+| CI | GitHub Actions (nightly smoke run, manual run with tags) |
 
 ## Project structure
 
@@ -41,7 +42,7 @@ cypress.ci.config.ts         → CI configuration (retries, memory), extends the
 
 - **Feature → step → page object → Cypress.** Steps stay thin; all element access and actions live in page objects.
 - **Component objects.** Repeated UI parts (header, error box) are separate classes. Each exposes its elements in an `e` map, and a page merges them into one map with the spread operator, so steps use `page.e.cartBadge()` without caring which component it belongs to.
-- **Stable selectors.** Elements are found only through `data-test` attributes (`byTest()` helper), never by CSS classes or text that change with the design.
+- **Stable selectors.** Prefer `data-test` attributes (`byTest()` helper). Menu buttons and footer links use scoped fallback selectors where needed.
 - **No fixed waits.** Cypress retries queries and assertions automatically; there is no `cy.wait(<ms>)` in the suite.
 - **Fast login.** `cy.login()` uses `cy.session` to log in once per user and restore the session in later scenarios.
 - **Manual vs automated.** Manual scenarios are tagged `@manual` and stored in `features/`; automated ones are tagged `@run` and stored in `automatedFeatures/`, which is the only folder in `specPattern`.
@@ -49,10 +50,11 @@ cypress.ci.config.ts         → CI configuration (retries, memory), extends the
 
 ## Running the tests
 
-Requirements: Node.js 20+.
+Requirements: Node.js 22 (matches CI). Use `npm ci` to install the locked dependencies.
 
 ```bash
-npm install
+npm ci
+npm run typecheck
 
 # Interactive runner
 npm run cy:open
