@@ -14,6 +14,6 @@ export abstract class BasePage {
   }
 
   shouldBeOpen(): void {
-    this.isCurrentUrlIncludes(this.path);
+    cy.location('pathname').should('eq', this.path);
   }
 }
