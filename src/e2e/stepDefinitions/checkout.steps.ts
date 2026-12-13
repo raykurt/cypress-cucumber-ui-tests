@@ -1,4 +1,3 @@
-
 import { Given, When, Then } from '@badeball/cypress-cucumber-preprocessor';
 import { InventoryPage } from '../pageObjects/pages/InventoryPage';
 import { CartPage } from '../pageObjects/pages/CartPage';
@@ -109,7 +108,10 @@ Then('the cart should show {string} once with the price from the list', (product
 });
 
 Then('the overview should list {string}', (productName: string) => {
-  checkoutPage.e.itemNames().should('contain.text', productName);
+  checkoutPage.e.itemNames().should(($names) => {
+    const names = Array.from($names, (el) => el.textContent?.trim());
+    expect(names, 'overview product names').to.include(productName);
+  });
 });
 
 Then('the payment information should be {string}', (text: string) => {
@@ -154,4 +156,3 @@ Then('the order overview should match the remembered cart', () => {
     checkoutPage.overviewShouldMatchCart(items);
   });
 });
-
