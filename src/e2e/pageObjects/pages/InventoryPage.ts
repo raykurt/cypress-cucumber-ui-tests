@@ -109,4 +109,16 @@ export class InventoryPage extends BasePage {
       `products sorted in ${direction} order`
     ).to.deep.equal(expected);
   }
+
+  catalogShouldMatch(expected: Array<{ name: string; price: string }>): void {
+    this.shouldBeDisplayed();
+    this.e.items().should(($rows) => {
+      const actual = Array.from($rows, (row) => ({
+        name: row.querySelector('[data-test="inventory-item-name"]')?.textContent?.trim(),
+        price: row.querySelector('[data-test="inventory-item-price"]')?.textContent?.trim(),
+      }));
+      expect(actual, 'catalog size').to.have.length(expected.length);
+      expect(actual, 'catalog contents').to.have.deep.members(expected);
+    });
+  }
 }
