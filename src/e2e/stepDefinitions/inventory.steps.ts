@@ -82,3 +82,9 @@ Then('the remove button for {string} should be available', (productName: string)
   inventoryPage.e.addToCartButton(productName)
     .should('not.exist');
 });
+
+Then('the inventory should match the catalog fixture', () => {
+  cy.fixture<Array<{ name: string; price: string }>>('catalog').then((items) => {
+    inventoryPage.catalogShouldMatch(items);
+  });
+});
