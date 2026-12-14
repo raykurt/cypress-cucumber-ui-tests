@@ -79,3 +79,8 @@ Feature: Product list
     And the remove button for "Sauce Labs Backpack" should be available
     And the remove button for "Sauce Labs Bike Light" should be available
     And the add to cart button for "Sauce Labs Bolt T-Shirt" should be available
+
+  @regression @TC-4504
+  Scenario: Inventory matches the expected product catalog
+    Then the product list should contain 6 products
+    And the inventory should match the catalog fixture
