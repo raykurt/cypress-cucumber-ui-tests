@@ -88,3 +88,7 @@ Then('the inventory should match the catalog fixture', () => {
     inventoryPage.catalogShouldMatch(items);
   });
 });
+
+Then('the selected sort value should be {string}', (value: string) => {
+  inventoryPage.e.sortSelect().should('have.value', value);
+});
