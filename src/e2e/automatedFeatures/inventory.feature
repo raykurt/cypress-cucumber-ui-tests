@@ -84,3 +84,15 @@ Feature: Product list
   Scenario: Inventory matches the expected product catalog
     Then the product list should contain 6 products
     And the inventory should match the catalog fixture
+
+  @regression @TC-4505
+  Scenario Outline: Sort control reflects the selected option
+    When the user sorts products by "<option>"
+    Then the selected sort value should be "<value>"
+
+    Examples:
+      | option              | value |
+      | Name (A to Z)       | az    |
+      | Name (Z to A)       | za    |
+      | Price (low to high) | lohi  |
+      | Price (high to low) | hilo  |
