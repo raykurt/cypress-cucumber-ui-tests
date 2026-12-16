@@ -96,3 +96,12 @@ Feature: Product list
       | Name (Z to A)       | za    |
       | Price (low to high) | lohi  |
       | Price (high to low) | hilo  |
+
+  @regression @TC-4506
+  Scenario: Sorting preserves the complete catalog
+    When the user sorts products by "Price (high to low)"
+    Then the products should be sorted by price in descending order
+    And the inventory should match the catalog fixture
+    When the user sorts products by "Name (Z to A)"
+    Then the products should be sorted by name in descending order
+    And the inventory should match the catalog fixture
