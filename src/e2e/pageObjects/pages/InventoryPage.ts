@@ -16,7 +16,11 @@ export class InventoryPage extends BasePage {
     sortSelect: () => byTest('product-sort-container'),
     addToCartButton: (productName: string) => byTest(`add-to-cart-${toSlug(productName)}`),
     removeButton: (productName: string) => byTest(`remove-${toSlug(productName)}`),
-    item: (productName: string) => byTest('inventory-item').filter(`:contains("${productName}")`),
+    item: (productName: string) => {
+      const escaped = productName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return cy.contains('[data-test="inventory-item-name"]', new RegExp(`^${escaped}$`))
+        .closest('[data-test="inventory-item"]');
+    },
   };
 
   shouldBeDisplayed(): void {
