@@ -125,4 +125,9 @@ export class InventoryPage extends BasePage {
       expect(actual, 'catalog contents').to.have.deep.members(expected);
     });
   }
+
+  descriptionOf(productName: string): Cypress.Chainable<string> {
+    return this.e.item(productName).find('[data-test="inventory-item-desc"]')
+      .invoke('text').should('not.be.empty');
+  }
 }
