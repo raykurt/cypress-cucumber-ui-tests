@@ -92,3 +92,19 @@ Then('the inventory should match the catalog fixture', () => {
 Then('the selected sort value should be {string}', (value: string) => {
   inventoryPage.e.sortSelect().should('have.value', value);
 });
+
+When('the user remembers the description of {string}', (name: string) => {
+  inventoryPage.descriptionOf(name).as('listDescription', { type: 'static' });
+});
+
+Then('the details description should match the list', () => {
+  cy.get<string>('@listDescription').then((text) => detailsPage.descriptionShouldBe(text));
+});
+
+When('the user adds the current detail product to the cart', () => {
+  detailsPage.addToCart();
+});
+
+When('the user removes the current detail product from the cart', () => {
+  detailsPage.removeFromCart();
+});
