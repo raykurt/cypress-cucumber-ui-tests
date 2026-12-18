@@ -13,9 +13,25 @@ export class ProductDetailsPage extends BasePage {
     name: () => byTest('inventory-item-name'),
     price: () => byTest('inventory-item-price'),
     backButton: () => byTest('back-to-products'),
+    description: () => byTest('inventory-item-desc'),
+    addButton: () => byTest('add-to-cart'),
+    removeButton: () => byTest('remove'),
   };
 
   backToProducts(): void {
     this.e.backButton().click();
+  }
+
+  addToCart(): void {
+    this.shouldBeOpen();
+    this.e.addButton().should('be.enabled').click();
+  }
+
+  removeFromCart(): void {
+    this.e.removeButton().should('be.enabled').click();
+  }
+
+  descriptionShouldBe(expected: string): void {
+    this.e.description().should('be.visible').and('have.text', expected);
   }
 }
