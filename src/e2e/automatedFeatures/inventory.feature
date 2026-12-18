@@ -105,3 +105,14 @@ Feature: Product list
     When the user sorts products by "Name (Z to A)"
     Then the products should be sorted by name in descending order
     And the inventory should match the catalog fixture
+
+  @regression @TC-4508
+  Scenario: Product description and cart state stay consistent across pages
+    When the user remembers the description of "Sauce Labs Backpack"
+    And the user opens the details of "Sauce Labs Backpack"
+    Then the details page should show "Sauce Labs Backpack" with the price from the list
+    And the details description should match the list
+    When the user adds the current detail product to the cart
+    Then the cart badge should show 1
+    When the user goes back to the products
+    Then the remove button for "Sauce Labs Backpack" should be available
