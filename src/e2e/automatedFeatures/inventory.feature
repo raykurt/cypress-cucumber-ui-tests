@@ -48,11 +48,20 @@ Feature: Product list
     Then the cart badge should show 1
 
   @regression @TC-3107
-  Scenario: Product details show the same name and price as the list
-    When the user opens the details of "Sauce Labs Fleece Jacket"
-    Then the details page should show "Sauce Labs Fleece Jacket" with the price from the list
+  Scenario Outline: Product details show the same name and price as the list
+    When the user opens the details of "<product>"
+    Then the details page should show "<product>" with the price from the list
     When the user goes back to the products
     Then the products page should be displayed
+
+    Examples:
+      | product                       |
+      | Sauce Labs Backpack |
+      | Sauce Labs Bike Light |
+      | Sauce Labs Bolt T-Shirt |
+      | Sauce Labs Fleece Jacket |
+      | Sauce Labs Onesie |
+      | Test.allTheThings() T-Shirt (Red) |
 
   @regression @TC-3108
   Scenario: Product buttons reflect the cart state after a page reload
