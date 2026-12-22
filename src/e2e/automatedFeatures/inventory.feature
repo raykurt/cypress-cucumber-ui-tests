@@ -125,3 +125,12 @@ Feature: Product list
     Then the cart badge should show 1
     When the user goes back to the products
     Then the remove button for "Sauce Labs Backpack" should be available
+
+  @regression @TC-4510
+  Scenario: Removing from details updates the inventory button
+    When the user adds "Sauce Labs Bike Light" to the cart
+    And the user opens the details of "Sauce Labs Bike Light"
+    And the user removes the current detail product from the cart
+    Then the cart badge should not be shown
+    When the user goes back to the products
+    Then the add to cart button for "Sauce Labs Bike Light" should be available
