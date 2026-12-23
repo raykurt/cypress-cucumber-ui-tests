@@ -134,3 +134,10 @@ Feature: Product list
     Then the cart badge should not be shown
     When the user goes back to the products
     Then the add to cart button for "Sauce Labs Bike Light" should be available
+
+  @regression @TC-4511
+  Scenario: A product added on details appears in the cart
+    When the user opens the details of "Sauce Labs Fleece Jacket"
+    And the user adds the current detail product to the cart
+    And the user opens the cart
+    Then the cart should contain exactly one product named "Sauce Labs Fleece Jacket"
