@@ -176,3 +176,13 @@ Feature: Cart and checkout
     And the user opens the cart
     Then the cart should contain only these catalog products: "Sauce Labs Backpack; Sauce Labs Onesie"
     And the cart badge should show 2
+
+  @regression @TC-4513
+  Scenario: Cart reload preserves exact item data
+    When the user adds "Sauce Labs Backpack" to the cart
+    And the user adds "Sauce Labs Fleece Jacket" to the cart
+    And the user opens the cart
+    Then the cart should contain only these catalog products: "Sauce Labs Backpack; Sauce Labs Fleece Jacket"
+    When the user reloads the page
+    Then the cart should contain only these catalog products: "Sauce Labs Backpack; Sauce Labs Fleece Jacket"
+    And the cart badge should show 2
