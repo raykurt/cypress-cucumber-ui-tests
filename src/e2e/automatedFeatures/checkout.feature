@@ -168,3 +168,11 @@ Feature: Cart and checkout
     When the user finishes the order
     Then the order confirmation should be displayed
     And the cart badge should not be shown
+
+  @regression @TC-4512
+  Scenario: Cart contains exactly the selected catalog products
+    When the user adds "Sauce Labs Backpack" to the cart
+    And the user adds "Sauce Labs Onesie" to the cart
+    And the user opens the cart
+    Then the cart should contain only these catalog products: "Sauce Labs Backpack; Sauce Labs Onesie"
+    And the cart badge should show 2
