@@ -1,3 +1,4 @@
+
 import { Given, When, Then } from '@badeball/cypress-cucumber-preprocessor';
 import { InventoryPage } from '../pageObjects/pages/InventoryPage';
 import { CartPage } from '../pageObjects/pages/CartPage';
@@ -154,5 +155,18 @@ When('the user remembers the {int} cart items', (count: number) => {
 Then('the order overview should match the remembered cart', () => {
   cy.get<OrderItem[]>('@cartSnapshot').then((items) => {
     checkoutPage.overviewShouldMatchCart(items);
+  });
+});
+
+Then('the cart should contain only these catalog products: {string}', (names: string) => {
+  const selected = names.split(';').map((name) => name.trim());
+  expect(new Set(selected).size, 'unique requested names').to.equal(selected.length);
+  cy.fixture<Array<{ name: string; price: string }>>('catalog').then((catalog) => {
+    const expected = selected.map((name) => {
+      const product = catalog.find((item) => item.name === name);
+      if (!product) throw new Error(`Unknown catalog product: ${name}`);
+      return { ...product, quantity: 1 };
+    });
+    cartPage.itemsShouldMatch(expected);
   });
 });
