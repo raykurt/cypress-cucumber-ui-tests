@@ -64,4 +64,13 @@ export class CartPage extends BasePage {
     })
     .then(($rows) => readOrderItems($rows));
 }
+
+  itemsShouldMatch(expected: OrderItem[]): void {
+    this.shouldBeOpen();
+    this.e.cartItems().should(($rows) => {
+      const actual = readOrderItems($rows);
+      expect(actual, 'cart item count').to.have.length(expected.length);
+      expect(actual, 'cart contents').to.have.deep.members(expected);
+    });
+  }
 }
