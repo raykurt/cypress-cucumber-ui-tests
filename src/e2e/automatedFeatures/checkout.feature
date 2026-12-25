@@ -186,3 +186,15 @@ Feature: Cart and checkout
     When the user reloads the page
     Then the cart should contain only these catalog products: "Sauce Labs Backpack; Sauce Labs Fleece Jacket"
     And the cart badge should show 2
+
+  @regression @TC-4514
+  Scenario: A removed cart product can be added again
+    When the user adds "Sauce Labs Backpack" to the cart
+    And the user opens the cart
+    And the user removes "Sauce Labs Backpack" from the cart
+    Then the cart should be empty
+    When the user continues shopping
+    Then the add to cart button for "Sauce Labs Backpack" should be available
+    When the user adds "Sauce Labs Backpack" to the cart
+    And the user opens the cart
+    Then the cart should contain only these catalog products: "Sauce Labs Backpack"
