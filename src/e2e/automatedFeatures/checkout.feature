@@ -198,3 +198,20 @@ Feature: Cart and checkout
     When the user adds "Sauce Labs Backpack" to the cart
     And the user opens the cart
     Then the cart should contain only these catalog products: "Sauce Labs Backpack"
+
+  @regression @TC-4515
+  Scenario: All catalog products are preserved in checkout
+    When the user adds "Sauce Labs Backpack" to the cart
+    When the user adds "Sauce Labs Bike Light" to the cart
+    When the user adds "Sauce Labs Bolt T-Shirt" to the cart
+    When the user adds "Sauce Labs Fleece Jacket" to the cart
+    When the user adds "Sauce Labs Onesie" to the cart
+    And the user opens the details of "Test.allTheThings() T-Shirt (Red)"
+    And the user adds the current detail product to the cart
+    And the user opens the cart
+    Then the cart badge should show 6
+    And the cart should contain only these catalog products: "Sauce Labs Backpack; Sauce Labs Bike Light; Sauce Labs Bolt T-Shirt; Sauce Labs Fleece Jacket; Sauce Labs Onesie; Test.allTheThings() T-Shirt (Red)"
+    When the user remembers the 6 cart items
+    And the user checks out with the default customer data
+    Then the order overview should match the remembered cart
+    And the order total should equal the item total plus tax
