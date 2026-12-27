@@ -135,14 +135,15 @@ Then('the cart should contain exactly one product named {string}', (productName:
     .should('have.text', '1');
 });
 
-When('the user corrects the missing first name and continues', () => {
+When('the user corrects the missing {word} and continues', (field: string) => {
+  if (field !== 'firstName' && field !== 'lastName' && field !== 'postalCode') {
+    throw new Error(`Unsupported customer field: ${field}`);
+  }
   checkoutPage.shouldBeOpen();
-
   cy.fixture<Customer>('customer').then((customer) => {
-    checkoutPage.fillCustomer({
-      firstName: customer.firstName
-    });
-
+    checkoutPage.customerShouldMatch({ ...customer, [field]: '' });
+    checkoutPage.fillCustomer({ [field]: customer[field] });
+    checkoutPage.customerShouldMatch(customer);
     checkoutPage.continue();
   });
 });
