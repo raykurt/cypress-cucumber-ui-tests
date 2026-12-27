@@ -114,6 +114,15 @@ export class CheckoutPage extends BasePage {
         .to.equal(expectedCents);
     });
   }
+
+  customerShouldMatch(expected: Partial<Customer>): void {
+    this.shouldBeOpen();
+    const fields = ['firstName', 'lastName', 'postalCode'] as const;
+    fields.forEach((field) => {
+      const value = expected[field];
+      if (value !== undefined) this.e[field]().should('have.value', value);
+    });
+  }
 }
 
 /** "Item total: $39.98" -> 3998 cents. */
