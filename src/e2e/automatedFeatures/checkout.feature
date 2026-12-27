@@ -1,5 +1,4 @@
 
-
 @run @checkout
 Feature: Cart and checkout
   Users review the cart and complete an order.
@@ -111,7 +110,7 @@ Feature: Cart and checkout
     When the user opens the cart
     And the user starts checkout without a first name
     Then the checkout error message should contain "First Name is required"
-    When the user corrects the missing first name and continues
+    When the user corrects the missing firstName and continues
     Then the overview should list "Sauce Labs Backpack"
     When the user finishes the order
     Then the order confirmation should be displayed
@@ -216,3 +215,19 @@ Feature: Cart and checkout
     And the user checks out with the default customer data
     Then the order overview should match the remembered cart
     And the order total should equal the item total plus tax
+
+  @regression @negative @TC-4516
+  Scenario Outline: User corrects either remaining missing customer field
+    Given the user has added "Sauce Labs Bike Light" to the cart
+    When the user opens the cart
+    And the user starts checkout leaving "<field>" empty
+    Then the checkout error message should contain "<message>"
+    When the user corrects the missing <field> and continues
+    Then the overview should list "Sauce Labs Bike Light"
+    When the user finishes the order
+    Then the order confirmation should be displayed
+
+    Examples:
+      | field      | message                 |
+      | lastName   | Last Name is required   |
+      | postalCode | Postal Code is required |
