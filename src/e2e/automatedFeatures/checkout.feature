@@ -231,3 +231,14 @@ Feature: Cart and checkout
       | field      | message                 |
       | lastName   | Last Name is required   |
       | postalCode | Postal Code is required |
+
+  @regression @negative @TC-4517
+  Scenario: Checkout validation error can be dismissed and corrected
+    Given the user has added "Sauce Labs Backpack" to the cart
+    When the user opens the cart
+    And the user starts checkout without a first name
+    Then the checkout error message should contain "First Name is required"
+    When the user dismisses the checkout error message
+    Then the checkout error message should not be displayed
+    When the user corrects the missing firstName and continues
+    Then the overview should list "Sauce Labs Backpack"
