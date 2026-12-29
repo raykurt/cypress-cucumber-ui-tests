@@ -171,3 +171,11 @@ Then('the cart should contain only these catalog products: {string}', (names: st
     cartPage.itemsShouldMatch(expected);
   });
 });
+
+When('the user dismisses the checkout error message', () => {
+  checkoutPage.errorMessage.dismiss();
+});
+
+Then('the checkout error message should not be displayed', () => {
+  checkoutPage.errorMessage.shouldNotExist();
+});
