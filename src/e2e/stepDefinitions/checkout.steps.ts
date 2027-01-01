@@ -179,3 +179,9 @@ When('the user dismisses the checkout error message', () => {
 Then('the checkout error message should not be displayed', () => {
   checkoutPage.errorMessage.shouldNotExist();
 });
+
+When('the user submits an empty customer form', () => {
+  checkoutPage.shouldBeOpen();
+  checkoutPage.customerShouldMatch({ firstName: '', lastName: '', postalCode: '' });
+  checkoutPage.continue();
+});
