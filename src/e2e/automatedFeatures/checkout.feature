@@ -242,3 +242,11 @@ Feature: Cart and checkout
     Then the checkout error message should not be displayed
     When the user corrects the missing firstName and continues
     Then the overview should list "Sauce Labs Backpack"
+
+  @regression @negative @TC-4518
+  Scenario: Submitting a completely empty form shows the first required field error
+    Given the user has added "Sauce Labs Onesie" to the cart
+    When the user opens the cart
+    And the user starts checkout
+    And the user submits an empty customer form
+    Then the checkout error message should contain "First Name is required"
